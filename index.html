@@ -69,6 +69,47 @@ footer a{color:var(--p)}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes ripple{to{transform:scale(18);opacity:0}}
 @keyframes bounce{50%{transform:translateY(-10px)}}
+#tree{width:100%;height:auto;border-radius:28px;box-shadow:0 24px 50px #0003}
+body::before{content:"";position:fixed;inset:-40%;z-index:-2;pointer-events:none;background:radial-gradient(circle at 30% 30%,#1e5bd822,transparent 35%),radial-gradient(circle at 70% 60%,#0fae9628,transparent 35%),radial-gradient(circle at 50% 80%,#ffb02022,transparent 30%);animation:aurora 14s ease-in-out infinite alternate}
+.letter{display:inline-block;font-style:normal;animation:letter .7s cubic-bezier(.3,1.8,.5,1) backwards}
+.letter:hover{color:var(--s);transform:translateY(-10px) rotate(-6deg)}
+.reveal h2{transition:letter-spacing 1s;letter-spacing:.12em}
+.reveal.in h2{letter-spacing:0}
+.reveal.in .card{animation:rise .8s backwards}
+.reveal.in .card:nth-child(2){animation-delay:.15s}
+.reveal.in .card:nth-child(3){animation-delay:.3s}
+.btn{animation:pulse 2.2s infinite}
+@keyframes aurora{to{transform:translate(12%,-8%) rotate(25deg)}}
+@keyframes letter{from{opacity:0;transform:translateY(50px) rotate(20deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(60px) scale(.8)}}
+@keyframes pulse{50%{box-shadow:0 0 0 12px #1e5bd800}0%{box-shadow:0 0 0 0 #1e5bd866}}
+.phone{width:320px;max-width:100%;height:660px;padding:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);text-align:left;animation:none;font-size:.9rem}
+.phone button,.phone input{font:inherit;color:inherit}
+.phone button{border:0;background:none;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px}
+.phone #streak{background:var(--card);border-radius:20px;padding:5px 12px;font-weight:600}
+#screen{flex:1;overflow-y:auto;padding:0 12px 12px}
+#screen.in>*{animation:rise .45s backwards}
+#screen.in>:nth-child(2){animation-delay:.08s}
+#screen.in>:nth-child(3){animation-delay:.16s}
+.ac{background:var(--card);border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:0 4px 12px #0001}
+.ac.hi{background:linear-gradient(135deg,var(--p),var(--s));color:#fff}
+.phone .habit{background:var(--bg);display:block;text-align:left}
+.phone .habit[aria-pressed=true]{background:var(--p);color:#fff}
+.phone .habit.row{background:var(--card);padding:16px}
+.pb{height:9px;border-radius:9px;background:#8884;margin:8px 0;overflow:hidden}
+.pb i{display:block;height:100%;background:var(--sun);transition:width .5s}
+.phone .mini,.phone .add button{background:var(--p);color:#fff;border-radius:20px;padding:6px 14px}
+.add{display:flex;gap:6px}
+.add input{flex:1;min-width:0;border:1px solid #8886;border-radius:20px;padding:6px 12px}
+.phone input[type=range]{width:100%}
+.faces{display:flex;justify-content:space-between}
+.phone .faces button{font-size:1.7rem;border-radius:12px;padding:4px;transition:.25s}
+.phone .faces .on{background:var(--bg);transform:scale(1.3)}
+#nav{display:flex;background:var(--card);padding:6px 2px}
+#nav button{flex:1;display:grid;border-radius:14px}
+#nav .on{background:var(--bg);color:var(--p);font-weight:600}
+.phone.rose{--p:#c2185b;--s:#ff80ab;--bg:#fff5f8}
 </style>
 </head>
 <body>
@@ -80,16 +121,9 @@ footer a{color:var(--p)}
     <h1>Habitora<span>Better than yesterday.</span></h1>
     <p>Your habits, plans, health and money, together in one Android app. Small steps, every day.</p>
     <a class="btn" href="#explore">Explore features ↓</a>
-    <p><small>Coming soon to Google Play</small></p>
+    <p><small>Coming soon to Google Play Store</small></p>
   </div>
-  <div class="phone">
-    <strong>Try it: tap your habits</strong>
-    <div class="ring" id="ring"><b id="pct">0%</b></div>
-    <button class="habit" aria-pressed="false">💧 Drink water</button>
-    <button class="habit" aria-pressed="false">📖 Read 10 pages</button>
-    <button class="habit" aria-pressed="false">🏃 Move your body</button>
-    <small id="msg">This is a demo</small>
-  </div>
+  <div class="phone"><div class="top"><button id="streak"></button><b id="title"></b><button id="skin" aria-label="Change app theme">🎨</button></div><div id="screen"></div><nav id="nav"></nav></div>
 </section>
 
 <section id="explore" class="reveal">
@@ -121,9 +155,10 @@ footer a{color:var(--p)}
 
 <section class="reveal">
   <h2>Watch yourself grow</h2>
-  <div id="plant">🌱</div>
+  <canvas id="tree" width="900" height="600" role="img" aria-label="A tree that grows with your days of consistency"></canvas>
   <p><b id="stage">Day 1: every start counts</b></p>
-  <input type="range" id="days" min="1" max="365" value="1" aria-label="Days of consistency">
+  <input type="range" id="days" min="1" max="365" value="1" aria-label="Days of consistency"><br>
+  <button class="water" id="play">▶ Play my year</button>
 </section>
 
 <footer>
@@ -149,16 +184,62 @@ function burst(n, icons) {
   }
 }
 
-const habits = [...document.querySelectorAll('.habit')];
-habits.forEach(h => h.onclick = () => {
-  h.setAttribute('aria-pressed', h.getAttribute('aria-pressed') !== 'true');
-  const done = habits.filter(x => x.getAttribute('aria-pressed') === 'true').length;
-  const v = Math.round(done / habits.length * 100);
-  $('ring').style.setProperty('--v', v);
-  $('pct').textContent = v + '%';
-  $('msg').textContent = v === 100 ? 'All done! 🎉' : 'This is a demo';
-  if (v === 100) burst(50, ['✨','⭐','🚀']);
-});
+// Mini app inside the phone
+const st = {tab:'Home', water:750, energy:7, mood:3, sleep:4, spent:8200, rose:false,
+  habits:[['💧 Drink water',1],['📖 Read 10 pages',0],['🏃 Move your body',0]],
+  tasks:[['Plan the week',0],['Pay electricity bill',1]],
+  goals:[['Career','Send one application',0,12],['Health','Walk 20 minutes',0,18],['Money','Save for a trip',0,9]]};
+const esc = t => t.replace(/[&<>"]/g, ch => '&#' + ch.charCodeAt(0) + ';');
+const card = (h, cls = '') => `<div class="ac ${cls}">${h}</div>`;
+const bar = p => `<div class="pb"><i style="width:${Math.min(100, p)}%"></i></div>`;
+const list = k => st[k].map((x, i) => `<button class="habit" data-a="${k}" data-i="${i}" aria-pressed="${!!x[1]}">${x[1] ? '✓' : '○'} ${esc(x[0])}</button>`).join('');
+const adder = k => `<div class="add"><input id="new" maxlength="24" placeholder="Add new" aria-label="Add new"><button data-a="add" data-i="${k}">+</button></div>`;
+const done = () => st.habits.filter(h => h[1]).length;
+const water = () => card(`<b>💧 Water</b>${bar(st.water / 25)}<span>${st.water} / 2500 ml</span> <button class="mini" data-a="water">+250</button>`);
+const views = {
+  Home: () => card(`<small>YOUR 2027</small><h3>${Math.ceil((new Date(2028,0,1) - Date.now()) / 864e5)} days remaining</h3>Today’s habits: ${done()} of ${st.habits.length}${bar(done() / st.habits.length * 100)}`, 'hi') +
+    card(`<b>Today’s Habits</b><div class="ring" style="--v:${done() / st.habits.length * 100}"><b>${Math.round(done() / st.habits.length * 100)}%</b></div>`) +
+    card(`⚡ Energy <b>${st.energy}/10</b> · Mood ${'😢🙁😐🙂😄'.match(/./gu)[st.mood]}`) + card('<small>DAILY AFFIRMATION</small><br>“Small steps, every day.”'),
+  Today: () => card(`<b>✅ Habits</b>${list('habits')}`) + card(`<b>📝 Tasks</b>${list('tasks')}`) + water(),
+  Habits: () => card(`<b>Daily rituals</b>${list('habits')}${adder('habits')}`),
+  Vision: () => card('<h3>✨ Vision Board 2027</h3>Your goals, one step at a time.', 'hi') + st.goals.map((x, i) => card(`<b>${x[0]}</b><br><small>${x[3]} of 30 steps</small>${bar(x[3] / .3)}<button class="habit" data-a="goal" data-i="${i}" aria-pressed="${!!x[2]}">${x[2] ? '✓' : '○'} ${x[1]}</button>`)).join(''),
+  More: () => [['📝','Tasks'],['⚡','Energy'],['💪','Health'],['💰','Finance'],['📊','Review']].map(([e, n]) => `<button class="habit row" data-a="go" data-i="${n}">${e} ${n} ›</button>`).join(''),
+  Tasks: () => card(`<b>Today’s tasks</b>${list('tasks')}${adder('tasks')}`),
+  Energy: () => card(`<b>Energy ${st.energy}/10</b><input type="range" min="1" max="10" value="${st.energy}" data-a="energy">`, 'hi') + card(`<b>How are you feeling?</b><div class="faces">${'😢🙁😐🙂😄'.match(/./gu).map((f, i) => `<button data-a="mood" data-i="${i}" class="${i === st.mood ? 'on' : ''}">${f}</button>`).join('')}</div>`),
+  Health: () => water() + card(`<b>😴 Sleep quality</b><div class="faces">${[0,1,2,3,4].map(i => `<button data-a="sleep" data-i="${i}">${i <= st.sleep ? '★' : '☆'}</button>`).join('')}</div>`) + card('<b>👟 Steps</b><h3>5,240</h3>' + bar(65)),
+  Finance: () => card(`<small>BALANCE</small><h3>₹${(40000 - st.spent).toLocaleString('en-IN')}</h3>`, 'hi') + card(`<b>🎯 Monthly budget</b>${bar(st.spent / 200)}₹${st.spent.toLocaleString('en-IN')} of ₹20,000<br><button class="mini" data-a="spend">Add ₹500 expense</button>`),
+  Review: () => card(`<small>YOUR WEEK</small><h3>72%</h3>Habit consistency`, 'hi') + card(`<b>🌟 Highlights</b><br>Strongest: Drink water<br>Try next week: one more day of reading`),
+  Badges: () => card('<h3>🔥 12 day streak</h3>Keep showing up.', 'hi') + [['🥉','Bronze',30],['🥈','Silver',90],['🥇','Gold',180],['💎','Diamond',270],['♦️','Ruby',365]].map(([e, n, d]) => card(`${e} <b>${n}</b> · ${d} days${bar(1200 / d)}`)).join('')
+};
+function app(keep) {
+  const sc = $('screen'), y = keep ? sc.scrollTop : 0;
+  sc.innerHTML = views[st.tab]();
+  if (!keep) { sc.classList.remove('in'); void sc.offsetWidth; sc.classList.add('in'); }
+  sc.scrollTop = y;
+  $('title').textContent = st.tab;
+  $('streak').textContent = '🔥 12';
+  const main = ['Home','Today','Habits','Vision','More'];
+  $('nav').innerHTML = [...'🏠☀✅✨☰'].map((e, i) => `<button data-a="go" data-i="${main[i]}" class="${st.tab === main[i] || (i === 4 && !main.includes(st.tab)) ? 'on' : ''}">${e}<small>${main[i]}</small></button>`).join('');
+}
+const phone = document.querySelector('.phone');
+phone.onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'skin') { st.rose = !st.rose; phone.classList.toggle('rose', st.rose); return; }
+  if (b.id === 'streak') { st.tab = 'Badges'; app(); return; }
+  const {a, i} = b.dataset;
+  if (a === 'go') { st.tab = i; app(); return; }
+  if (a === 'habits' || a === 'tasks') { st[a][i][1] ^= 1; if (st[a].every(x => x[1])) burst(30, ['✨','⭐','🎉']); }
+  if (a === 'goal') { const g = st.goals[i]; g[2] ^= 1; g[3] += g[2] ? 1 : -1; }
+  if (a === 'water') st.water = st.water >= 2500 ? 0 : st.water + 250;
+  if (a === 'mood') st.mood = +i;
+  if (a === 'sleep') st.sleep = +i;
+  if (a === 'spend') st.spent += 500;
+  if (a === 'add' && $('new').value.trim()) st[i].push([$('new').value.trim(), 0]);
+  app(true);
+};
+phone.onchange = e => { if (e.target.dataset.a === 'energy') { st.energy = +e.target.value; app(true); } };
+app();
 
 const features = [
   ['✅','Habits','Build routines, tick them off and keep your streak alive.'],
@@ -287,7 +368,6 @@ function drift() {
     k.beginPath(); k.arc(x, y, d.r, 0, 7); k.fill();
   });
 }
-(function frame() { glass(); drift(); requestAnimationFrame(frame); })();
 
 addEventListener('scroll', () => $('bar').style.width = scrollY / (document.body.scrollHeight - innerHeight) * 100 + '%');
 addEventListener('pointerdown', e => {
@@ -305,14 +385,98 @@ const logo = document.querySelector('.logo');
 logo.onclick = () => { logo.classList.add('spin'); burst(20, ['✨','⭐']); };
 logo.onanimationend = () => logo.classList.remove('spin');
 
-$('days').oninput = e => {
-  const d = +e.target.value;
-  const [icon, text] = d < 30 ? ['🌱','every start counts'] : d < 90 ? ['🌿','roots are forming'] : d < 180 ? ['🪴','it is becoming a habit'] : d < 365 ? ['🌳','look how far you have come'] : ['🏆','one whole year'];
-  $('plant').textContent = icon;
-  $('plant').style.transform = `scale(${1 + d / 600})`;
+// A tree that grows with consistency
+const tc = $('tree'), c = tc.getContext('2d');
+let day = 1, shown = 1, playing = false;
+const rnd = n => { const v = Math.sin(n * 91.7) * 43758.5; return v - Math.floor(v); };
+function leaf(x, y, size, angle, hue) {
+  c.save(); c.translate(x, y); c.rotate(angle);
+  c.fillStyle = hue;
+  c.beginPath(); c.moveTo(0, 0);
+  c.quadraticCurveTo(size, -size * .8, size * 2.2, 0);
+  c.quadraticCurveTo(size, size * .8, 0, 0);
+  c.fill(); c.restore();
+}
+function branch(x, y, len, angle, width, depth, max, seed, time) {
+  const part = Math.min(1, max - depth);
+  if (part <= 0) return;
+  const a = angle + Math.sin(time + seed) * .008 * depth;
+  const x2 = x + Math.cos(a) * len * part, y2 = y + Math.sin(a) * len * part;
+  c.strokeStyle = max < 2.5 ? '#4c9a4c' : `hsl(24,35%,${20 + depth * 3}%)`;
+  c.lineWidth = Math.max(1, width * part); c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x, y);
+  c.quadraticCurveTo((x + x2) / 2 + (rnd(seed) - .5) * len * .25, (y + y2) / 2, x2, y2);
+  c.stroke();
+  if (depth > max - 3 || depth > 5) {
+    for (let i = 0; i < 3; i++) {
+      const n = seed * 7 + i;
+      leaf(x2 + (rnd(n) - .5) * 22, y2 + (rnd(n + 1) - .5) * 22, (5 + rnd(n + 2) * 5) * part,
+        rnd(n + 3) * 6 + Math.sin(time * 2 + n) * .25, `hsl(${100 + rnd(n + 4) * 55},55%,${30 + rnd(n + 5) * 25}%)`);
+    }
+    if (shown > 270 && rnd(seed + 9) > .72) {
+      c.fillStyle = shown >= 365 ? '#ffc93c' : '#fff';
+      c.beginPath(); c.arc(x2, y2, 4 + Math.sin(time * 3 + seed), 0, 7); c.fill();
+    }
+  }
+  [-1, 1].forEach((side, i) => branch(x2, y2, len * (.72 + rnd(seed * 3 + i) * .12),
+    a + side * (.32 + rnd(seed * 5 + i) * .3), width * .68, depth + 1, max, seed * 2 + i + 1, time));
+}
+function drawTree() {
+  if (playing) { day = Math.min(365, day + 1.2); $('days').value = day; label(); if (day === 365) { playing = false; burst(50, ['🍃','✨','🏆']); } }
+  shown += (day - shown) * (calm ? 1 : .08);
+  const g = Math.sqrt(shown / 365), time = calm ? 0 : performance.now() / 900;
+  const sky = c.createLinearGradient(0, 0, 0, 600);
+  sky.addColorStop(0, `hsl(${230 - g * 25},${55 + g * 25}%,${38 + g * 34}%)`);
+  sky.addColorStop(1, `hsl(${25 + g * 165},85%,${75 + g * 13}%)`);
+  c.fillStyle = sky; c.fillRect(0, 0, 900, 600);
+  const sx = 120 + g * 640, sy = 330 - Math.sin(g * 2.2) * 250;
+  const glow = c.createRadialGradient(sx, sy, 8, sx, sy, 130);
+  glow.addColorStop(0, '#fff6c8'); glow.addColorStop(.25, '#ffd35a'); glow.addColorStop(1, '#ffd35a00');
+  c.fillStyle = glow; c.fillRect(sx - 130, sy - 130, 260, 260);
+  c.fillStyle = '#ffffffcc';
+  [[0, 90, 1], [380, 160, .7], [650, 60, .85]].forEach(([x, y, z]) => {
+    const cx = (x + time * 14 * z) % 1100 - 100;
+    [[0, 0, 28], [30, -14, 34], [66, 0, 26]].forEach(([dx, dy, r]) => { c.beginPath(); c.arc(cx + dx * z, y + dy * z, r * z, 0, 7); c.fill(); });
+  });
+  [['#7fc08a', 470, 60], ['#4f9d64', 510, 35]].forEach(([color, y, h]) => {
+    c.fillStyle = color; c.beginPath(); c.moveTo(0, 600); c.lineTo(0, y);
+    c.quadraticCurveTo(250, y - h, 500, y); c.quadraticCurveTo(720, y + h, 900, y - 20);
+    c.lineTo(900, 600); c.fill();
+  });
+  c.fillStyle = '#6b4a2f'; c.beginPath(); c.ellipse(450, 530, 70 + g * 50, 18, 0, 0, 7); c.fill();
+  branch(450, 528, 28 + g * 92, -Math.PI / 2, 4 + g * 34, 0, 1.6 + g * 7.4, 1, time);
+  for (let i = 0; i < 90; i++) {
+    const x = i * 10 + rnd(i) * 8, h = 10 + rnd(i + 2) * 22;
+    c.strokeStyle = '#2f7d46'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, 600);
+    c.quadraticCurveTo(x, 600 - h, x + Math.sin(time * 2 + i * .3) * 6, 600 - h - 8); c.stroke();
+  }
+  for (let i = 0; i < g * 14; i++) {
+    const fall = (time * .12 + rnd(i + 40)) % 1;
+    leaf(250 + rnd(i) * 400 + Math.sin(time + i) * 30, 220 + fall * 330, 5, time + i, '#8bc34a');
+  }
+}
+function label() {
+  const d = Math.round(day);
+  const text = d < 30 ? 'every start counts' : d < 90 ? 'roots are forming' : d < 180 ? 'it is becoming a habit' : d < 365 ? 'look how far you have come' : 'one whole year 🏆';
   $('stage').textContent = `Day ${d}: ${text}`;
-  if (d === 365) burst(40, ['🏆','✨']);
-};
+}
+$('days').oninput = e => { playing = false; day = +e.target.value; label(); if (day === 365) burst(40, ['🏆','✨']); };
+$('play').onclick = () => { day = shown = 1; playing = true; };
+
+// Heading letters pop in, the phone follows the pointer, feature tabs rotate
+const word = document.querySelector('h1').firstChild;
+const letters = document.createElement('span');
+letters.style.cssText = 'display:block;background:none;color:inherit;animation:none';
+[...word.textContent.trim()].forEach((ch, i) => {
+  const l = document.createElement('i');
+  l.textContent = ch; l.className = 'letter'; l.style.animationDelay = i * .08 + 's';
+  letters.append(l);
+});
+word.replaceWith(letters);
+let tab = 0, touched = 0;
+$('tabs').onclick = e => { tab = [...$('tabs').children].indexOf(e.target); touched = Date.now(); };
+if (!calm) setInterval(() => { if (Date.now() - touched > 9000) show(tab = (tab + 1) % features.length); }, 3000);
+(function frame() { glass(); drift(); drawTree(); requestAnimationFrame(frame); })();
 </script>
 </body>
 </html>
