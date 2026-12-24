@@ -1,35 +1,184 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Habitora – Habit Tracker and Planner</title>
-  <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #fff5f8; color: #3b2230; line-height: 1.6; }
-    main { max-width: 720px; margin: auto; padding: 48px 20px; text-align: center; }
-    h1 { color: #c2185b; font-size: 2.6rem; margin: 0; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 32px 0; }
-    .cards div { background: #fff; border-radius: 18px; padding: 20px; box-shadow: 0 4px 14px #c2185b1f; }
-    a { color: #c2185b; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habitora – Habit Tracker and Planner</title>
+<meta name="description" content="Habitora is an all-in-one habit tracker and planner for Android.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--p:#c2185b;--s:#ff80ab;--bg:#fff5f8;--ink:#3b2230;--card:#fff}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden;transition:background .5s}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.1}
+section{max-width:1000px;margin:auto;padding:72px 20px;text-align:center}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:40px;align-items:center;text-align:left;min-height:92vh}
+h1{font-size:clamp(2.8rem,8vw,4.8rem)}
+h1 span{display:block;background:linear-gradient(90deg,var(--p),var(--s),var(--p));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+h2{font-size:2.2rem;margin-bottom:24px;color:var(--p)}
+.btn{display:inline-block;margin-top:24px;padding:14px 28px;border-radius:40px;background:var(--p);color:#fff;text-decoration:none;font-weight:600;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0003}
+.phone{width:290px;margin:auto;padding:22px;border-radius:40px;background:var(--card);border:8px solid var(--ink);box-shadow:0 30px 60px #0002;animation:float 5s ease-in-out infinite;text-align:center}
+.ring{width:130px;height:130px;margin:8px auto 14px;border-radius:50%;background:conic-gradient(var(--p) calc(var(--v,0)*1%),#eee 0);display:grid;place-items:center;transition:.4s}
+.ring b{width:102px;height:102px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:1.6rem}
+.habit,.water,.tabs button,.dot{font:inherit;color:inherit;border:0;cursor:pointer}
+.habit{display:flex;gap:10px;width:100%;margin:8px 0;padding:12px;border-radius:14px;background:var(--bg);transition:.25s}
+.habit:hover{transform:scale(1.03)}
+.habit[aria-pressed=true]{background:var(--p);color:#fff}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:24px}
+.tabs button{padding:10px 20px;border-radius:30px;background:var(--card)}
+.tabs button[aria-selected=true]{background:var(--p);color:#fff}
+.panel{background:var(--card);border-radius:28px;padding:36px;box-shadow:0 12px 30px #0001;animation:pop .45s}
+.panel i{font-size:3.5rem;font-style:normal;display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--card);border-radius:22px;padding:28px;box-shadow:0 8px 20px #0001;transition:transform .15s}
+.glass{width:120px;height:180px;margin:0 auto 16px;border:5px solid #64b5f6;border-top:0;border-radius:0 0 30px 30px;position:relative;overflow:hidden}
+.glass div{position:absolute;inset:auto 0 0;height:0;background:#42a5f5;transition:height .6s cubic-bezier(.3,1.6,.5,1)}
+.water{padding:12px 24px;border-radius:30px;background:#1976d2;color:#fff}
+.dot{width:36px;height:36px;border-radius:50%;margin:6px;border:3px solid #fff;box-shadow:0 2px 8px #0003}
+.reveal{opacity:0;transform:translateY(40px);transition:.7s}
+.reveal.in{opacity:1;transform:none}
+.bit{position:fixed;pointer-events:none;top:-30px;z-index:9;animation:fall linear forwards}
+footer{text-align:center;padding:40px 20px}
+footer a{color:var(--p)}
+@keyframes shine{to{background-position:200%}}
+@keyframes float{50%{transform:translateY(-14px) rotate(1deg)}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
 </head>
 <body>
-  <main>
-    <h1>Habitora 🌸</h1>
-    <p>Your all-in-one habit tracker and planner.</p>
-    <div class="cards">
-      <div>✅ Habits and streaks</div>
-      <div>📝 Tasks and planner</div>
-      <div>💧 Water, sleep and steps</div>
-      <div>💰 Finance tracking</div>
-      <div>✨ Vision board and reviews</div>
-      <div>⏰ Reminders and widgets</div>
-    </div>
-    <p><strong>Coming soon to Google Play.</strong> Free to use, with ads.</p>
-    <p>
-      <a href="https://sites.google.com/view/habitora-privacy-policy/home">Privacy policy</a> ·
-      <a href="mailto:support.habitora@gmail.com">Contact support</a>
-    </p>
-  </main>
+<section class="hero">
+  <div>
+    <h1>Habitora<span>Bloom a little every day.</span></h1>
+    <p>Your habits, plans, health and money, together in one pretty Android app.</p>
+    <a class="btn" href="#explore">Explore features ↓</a>
+    <p><small>Coming soon to Google Play</small></p>
+  </div>
+  <div class="phone">
+    <strong>Try it: tap your habits</strong>
+    <div class="ring" id="ring"><b id="pct">0%</b></div>
+    <button class="habit" aria-pressed="false">💧 Drink water</button>
+    <button class="habit" aria-pressed="false">📖 Read 10 pages</button>
+    <button class="habit" aria-pressed="false">🧘 Stretch</button>
+    <small id="msg">This is a demo</small>
+  </div>
+</section>
+
+<section id="explore" class="reveal">
+  <h2>One app, your whole day</h2>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="panel" role="tabpanel"></div>
+</section>
+
+<section class="reveal">
+  <h2>Fill your glass</h2>
+  <div class="glass"><div id="level"></div></div>
+  <p id="ml">0 ml</p>
+  <button class="water" id="add">+250 ml</button>
+</section>
+
+<section class="reveal">
+  <h2>Pick your mood</h2>
+  <p>Tap a colour to restyle this page.</p>
+  <div id="dots"></div>
+</section>
+
+<section class="reveal">
+  <div class="cards">
+    <div class="card">🔥<h3>Streaks</h3><p>See your consistency grow.</p></div>
+    <div class="card">⏰<h3>Reminders</h3><p>Gentle nudges when you need them.</p></div>
+    <div class="card">📱<h3>Widgets</h3><p>Quick updates from your home screen.</p></div>
+  </div>
+</section>
+
+<footer>
+  Free to use, with ads ·
+  <a href="https://sites.google.com/view/habitora-privacy-policy/home">Privacy policy</a> ·
+  <a href="mailto:support.habitora@gmail.com">Contact support</a>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function burst(n, icons) {
+  if (calm) return;
+  for (let i = 0; i < n; i++) {
+    const e = document.createElement('span');
+    e.className = 'bit';
+    e.textContent = icons[i % icons.length];
+    e.style.left = Math.random() * 95 + 'vw';
+    e.style.animationDuration = 2 + Math.random() * 3 + 's';
+    document.body.append(e);
+    e.onanimationend = () => e.remove();
+  }
+}
+
+const habits = [...document.querySelectorAll('.habit')];
+habits.forEach(h => h.onclick = () => {
+  h.setAttribute('aria-pressed', h.getAttribute('aria-pressed') !== 'true');
+  const done = habits.filter(x => x.getAttribute('aria-pressed') === 'true').length;
+  const v = Math.round(done / habits.length * 100);
+  $('ring').style.setProperty('--v', v);
+  $('pct').textContent = v + '%';
+  $('msg').textContent = v === 100 ? 'All done! 🎉' : 'This is a demo';
+  if (v === 100) burst(50, ['🌸','✨','💖']);
+});
+
+const features = [
+  ['✅','Habits','Build routines, tick them off and keep your streak alive.'],
+  ['📝','Planner','Organise tasks, events and important dates.'],
+  ['💪','Health','Log water, sleep, steps, mood and energy.'],
+  ['💰','Finance','Record entries and watch your budgets.'],
+  ['✨','Vision','Make a vision board and review your progress.']
+];
+function show(i) {
+  [...$('tabs').children].forEach((b, n) => b.setAttribute('aria-selected', n === i));
+  const [icon, name, text] = features[i];
+  $('panel').innerHTML = `<div class="panel"><i>${icon}</i><h3>${name}</h3><p>${text}</p></div>`;
+}
+features.forEach((f, i) => {
+  const b = document.createElement('button');
+  b.role = 'tab';
+  b.textContent = f[1];
+  b.onclick = () => show(i);
+  $('tabs').append(b);
+});
+show(0);
+
+let ml = 0;
+$('add').onclick = () => {
+  ml = ml >= 2000 ? 0 : ml + 250;
+  $('level').style.height = ml / 20 + '%';
+  $('ml').textContent = ml + ' ml';
+  $('add').textContent = ml >= 2000 ? 'Start again' : '+250 ml';
+  if (ml === 2000) burst(25, ['💧','✨']);
+};
+
+[['#c2185b','#ff80ab','#fff5f8'],['#6a3fb5','#b794f6','#f7f3ff'],['#00796b','#4db6ac','#effaf8'],['#9a6b12','#e0b552','#fffaf0']].forEach(([p, s, bg], i) => {
+  const d = document.createElement('button');
+  d.className = 'dot';
+  d.style.background = p;
+  d.setAttribute('aria-label', 'Colour theme ' + (i + 1));
+  d.onclick = () => Object.entries({'--p':p,'--s':s,'--bg':bg}).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+  $('dots').append(d);
+});
+
+const watch = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')));
+document.querySelectorAll('.reveal').forEach(e => watch.observe(e));
+
+document.querySelectorAll('.card').forEach(c => {
+  c.onpointermove = e => {
+    if (calm) return;
+    const r = c.getBoundingClientRect();
+    c.style.transform = `perspective(600px) rotateY(${(e.clientX - r.left - r.width / 2) / 15}deg) rotateX(${(r.height / 2 - e.clientY + r.top) / 15}deg)`;
+  };
+  c.onpointerleave = () => c.style.transform = '';
+});
+burst(14, ['🌸']);
+</script>
 </body>
 </html>
