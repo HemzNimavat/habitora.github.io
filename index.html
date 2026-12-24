@@ -5,22 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Habitora – Habit Tracker and Planner</title>
 <meta name="description" content="Habitora is an all-in-one habit tracker and planner for Android.">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<meta property="og:title" content="Habitora – Better every day">
+<meta property="og:image" content="https://habitora.github.io/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--p:#c2185b;--s:#ff80ab;--bg:#fff5f8;--ink:#3b2230;--card:#fff}
+:root{--p:#1e5bd8;--s:#0fae96;--sun:#ffb020;--bg:#f3f7fc;--ink:#132238;--card:#fff}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden;transition:background .5s}
 h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.1}
 section{max-width:1000px;margin:auto;padding:72px 20px;text-align:center}
-.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:40px;align-items:center;text-align:left;min-height:92vh}
+.brand{display:flex;align-items:center;gap:12px;max-width:1000px;margin:auto;padding:20px;font:600 1.4rem Fraunces,Georgia,serif}
+.brand img{width:48px;height:48px;border-radius:14px;box-shadow:0 6px 16px #0002}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:40px;align-items:center;text-align:left;min-height:85vh;padding-top:24px}
+.logo{width:110px;height:110px;border-radius:28px;margin-bottom:20px;box-shadow:0 16px 36px #1e5bd833}
 h1{font-size:clamp(2.8rem,8vw,4.8rem)}
 h1 span{display:block;background:linear-gradient(90deg,var(--p),var(--s),var(--p));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 h2{font-size:2.2rem;margin-bottom:24px;color:var(--p)}
-.btn{display:inline-block;margin-top:24px;padding:14px 28px;border-radius:40px;background:var(--p);color:#fff;text-decoration:none;font-weight:600;transition:transform .2s,box-shadow .2s}
+.btn{display:inline-block;margin-top:24px;padding:14px 28px;border-radius:40px;background:linear-gradient(90deg,var(--p),var(--s));color:#fff;text-decoration:none;font-weight:600;transition:transform .2s,box-shadow .2s}
 .btn:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0003}
 .phone{width:290px;margin:auto;padding:22px;border-radius:40px;background:var(--card);border:8px solid var(--ink);box-shadow:0 30px 60px #0002;animation:float 5s ease-in-out infinite;text-align:center}
-.ring{width:130px;height:130px;margin:8px auto 14px;border-radius:50%;background:conic-gradient(var(--p) calc(var(--v,0)*1%),#eee 0);display:grid;place-items:center;transition:.4s}
+.ring{width:130px;height:130px;margin:8px auto 14px;border-radius:50%;background:conic-gradient(var(--sun) 0,var(--s) calc(var(--v,0)*1%),#e6ebf2 0);display:grid;place-items:center}
 .ring b{width:102px;height:102px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:1.6rem}
 .habit,.water,.tabs button,.dot{font:inherit;color:inherit;border:0;cursor:pointer}
 .habit{display:flex;gap:10px;width:100%;margin:8px 0;padding:12px;border-radius:14px;background:var(--bg);transition:.25s}
@@ -32,10 +39,8 @@ h2{font-size:2.2rem;margin-bottom:24px;color:var(--p)}
 .panel{background:var(--card);border-radius:28px;padding:36px;box-shadow:0 12px 30px #0001;animation:pop .45s}
 .panel i{font-size:3.5rem;font-style:normal;display:block}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{background:var(--card);border-radius:22px;padding:28px;box-shadow:0 8px 20px #0001;transition:transform .15s}
-.glass{width:120px;height:180px;margin:0 auto 16px;border:5px solid #64b5f6;border-top:0;border-radius:0 0 30px 30px;position:relative;overflow:hidden}
-.glass div{position:absolute;inset:auto 0 0;height:0;background:#42a5f5;transition:height .6s cubic-bezier(.3,1.6,.5,1)}
-.water{padding:12px 24px;border-radius:30px;background:#1976d2;color:#fff}
+.card{background:var(--card);border-radius:22px;padding:28px;border-top:5px solid var(--s);box-shadow:0 8px 20px #0001;transition:transform .15s}
+.water{padding:12px 24px;border-radius:30px;background:#1565c0;color:#fff}
 .dot{width:36px;height:36px;border-radius:50%;margin:6px;border:3px solid #fff;box-shadow:0 2px 8px #0003}
 .reveal{opacity:0;transform:translateY(40px);transition:.7s}
 .reveal.in{opacity:1;transform:none}
@@ -47,13 +52,33 @@ footer a{color:var(--p)}
 @keyframes pop{from{opacity:0;transform:scale(.94)}}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+#glass{width:260px;max-width:100%;height:auto;display:block;margin:auto;cursor:pointer}
+#sky{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#bar{position:fixed;top:0;left:0;height:5px;z-index:20;background:linear-gradient(90deg,var(--p),var(--s),var(--sun))}
+.logo{animation:float 4s ease-in-out infinite;cursor:pointer}
+.logo.spin{animation:spin .9s}
+.btn,.water,.tabs button,.habit{position:relative;overflow:hidden}
+.ripple{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:#fff9;pointer-events:none;animation:ripple .7s forwards}
+.card,.dot{cursor:pointer}
+.card h3{margin-top:6px}
+.dot{transition:transform .25s}
+.dot:hover{transform:scale(1.35) rotate(20deg)}
+.panel i{animation:bounce 1.4s ease-in-out infinite}
+#days{width:min(420px,100%);accent-color:var(--p)}
+#plant{font-size:6rem;display:inline-block;transition:transform .4s cubic-bezier(.3,1.8,.5,1)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ripple{to{transform:scale(18);opacity:0}}
+@keyframes bounce{50%{transform:translateY(-10px)}}
 </style>
 </head>
 <body>
+<canvas id="sky"></canvas><div id="bar"></div>
+<header class="brand"><img src="logo.png" alt="">Habitora</header>
 <section class="hero">
   <div>
-    <h1>Habitora<span>Bloom a little every day.</span></h1>
-    <p>Your habits, plans, health and money, together in one pretty Android app.</p>
+    <img class="logo" src="logo.png" alt="Habitora logo">
+    <h1>Habitora<span>Better than yesterday.</span></h1>
+    <p>Your habits, plans, health and money, together in one Android app. Small steps, every day.</p>
     <a class="btn" href="#explore">Explore features ↓</a>
     <p><small>Coming soon to Google Play</small></p>
   </div>
@@ -62,7 +87,7 @@ footer a{color:var(--p)}
     <div class="ring" id="ring"><b id="pct">0%</b></div>
     <button class="habit" aria-pressed="false">💧 Drink water</button>
     <button class="habit" aria-pressed="false">📖 Read 10 pages</button>
-    <button class="habit" aria-pressed="false">🧘 Stretch</button>
+    <button class="habit" aria-pressed="false">🏃 Move your body</button>
     <small id="msg">This is a demo</small>
   </div>
 </section>
@@ -75,13 +100,13 @@ footer a{color:var(--p)}
 
 <section class="reveal">
   <h2>Fill your glass</h2>
-  <div class="glass"><div id="level"></div></div>
+  <canvas id="glass" width="520" height="680" role="img" aria-label="Water glass"></canvas>
   <p id="ml">0 ml</p>
   <button class="water" id="add">+250 ml</button>
 </section>
 
 <section class="reveal">
-  <h2>Pick your mood</h2>
+  <h2>Pick your energy</h2>
   <p>Tap a colour to restyle this page.</p>
   <div id="dots"></div>
 </section>
@@ -92,6 +117,13 @@ footer a{color:var(--p)}
     <div class="card">⏰<h3>Reminders</h3><p>Gentle nudges when you need them.</p></div>
     <div class="card">📱<h3>Widgets</h3><p>Quick updates from your home screen.</p></div>
   </div>
+</section>
+
+<section class="reveal">
+  <h2>Watch yourself grow</h2>
+  <div id="plant">🌱</div>
+  <p><b id="stage">Day 1: every start counts</b></p>
+  <input type="range" id="days" min="1" max="365" value="1" aria-label="Days of consistency">
 </section>
 
 <footer>
@@ -125,7 +157,7 @@ habits.forEach(h => h.onclick = () => {
   $('ring').style.setProperty('--v', v);
   $('pct').textContent = v + '%';
   $('msg').textContent = v === 100 ? 'All done! 🎉' : 'This is a demo';
-  if (v === 100) burst(50, ['🌸','✨','💖']);
+  if (v === 100) burst(50, ['✨','⭐','🚀']);
 });
 
 const features = [
@@ -133,7 +165,7 @@ const features = [
   ['📝','Planner','Organise tasks, events and important dates.'],
   ['💪','Health','Log water, sleep, steps, mood and energy.'],
   ['💰','Finance','Record entries and watch your budgets.'],
-  ['✨','Vision','Make a vision board and review your progress.']
+  ['🎯','Vision','Make a vision board and review your progress.']
 ];
 function show(i) {
   [...$('tabs').children].forEach((b, n) => b.setAttribute('aria-selected', n === i));
@@ -149,16 +181,7 @@ features.forEach((f, i) => {
 });
 show(0);
 
-let ml = 0;
-$('add').onclick = () => {
-  ml = ml >= 2000 ? 0 : ml + 250;
-  $('level').style.height = ml / 20 + '%';
-  $('ml').textContent = ml + ' ml';
-  $('add').textContent = ml >= 2000 ? 'Start again' : '+250 ml';
-  if (ml === 2000) burst(25, ['💧','✨']);
-};
-
-[['#c2185b','#ff80ab','#fff5f8'],['#6a3fb5','#b794f6','#f7f3ff'],['#00796b','#4db6ac','#effaf8'],['#9a6b12','#e0b552','#fffaf0']].forEach(([p, s, bg], i) => {
+[['#1e5bd8','#0fae96','#f3f7fc'],['#0b7a5c','#5cb85c','#f2faf6'],['#4338ca','#0ea5e9','#f4f5fe'],['#c2540a','#e8a317','#fff8f0']].forEach(([p, s, bg], i) => {
   const d = document.createElement('button');
   d.className = 'dot';
   d.style.background = p;
@@ -178,7 +201,118 @@ document.querySelectorAll('.card').forEach(c => {
   };
   c.onpointerleave = () => c.style.transform = '';
 });
-burst(14, ['🌸']);
+burst(14, ['✨']);
+
+// Realistic water glass
+const cv = $('glass'), g = cv.getContext('2d');
+let ml = 0, level = 0, slosh = 0, t = 0;
+const bubbles = Array.from({length: 22}, () => ({x: Math.random() * 2 - 1, y: Math.random(), r: 2 + Math.random() * 5}));
+function drink() {
+  ml = ml >= 2000 ? 0 : ml + 250;
+  $('ml').textContent = ml + ' ml';
+  $('add').textContent = ml >= 2000 ? 'Start again' : '+250 ml';
+  if (ml) { slosh = 18; }
+  if (ml === 2000) burst(30, ['💧','✨']);
+}
+$('add').onclick = cv.onclick = drink;
+const half = y => 200 - 60 * (y - 90) / 540;
+function shape() {
+  g.beginPath();
+  g.moveTo(60, 90);
+  g.lineTo(120, 600);
+  g.quadraticCurveTo(260, 665, 400, 600);
+  g.lineTo(460, 90);
+  g.ellipse(260, 90, 200, 30, 0, 0, Math.PI, true);
+}
+function paint(x0, x1, stops) {
+  const gr = g.createLinearGradient(x0[0], x0[1], x1[0], x1[1]);
+  stops.forEach(([o, c]) => gr.addColorStop(o, c));
+  return gr;
+}
+function glass() {
+  t += calm ? 0 : .06;
+  level += (ml / 2000 - level) * (calm ? 1 : .05);
+  slosh *= .97;
+  g.clearRect(0, 0, 520, 680);
+  g.fillStyle = '#0002';
+  g.beginPath(); g.ellipse(270, 645, 170, 20, 0, 0, 7); g.fill();
+  shape();
+  g.fillStyle = paint([60, 0], [460, 0], [[0, '#8fb4d066'], [.3, '#ffffff22'], [.7, '#ffffff11'], [1, '#8fb4d077']]);
+  g.fill();
+  const top = 590 - level * 470, w = half(top) - 8;
+  if (level > .005) {
+    g.save(); shape(); g.clip();
+    g.beginPath();
+    g.moveTo(0, top);
+    for (let x = 0; x <= 520; x += 8) g.lineTo(x, top + Math.sin(x / 55 + t * 2) * (3 + slosh));
+    g.lineTo(520, 680); g.lineTo(0, 680);
+    g.fillStyle = paint([0, top], [0, 620], [[0, '#7fd0ffcc'], [.5, '#2196f3dd'], [1, '#0b4f9c']]);
+    g.fill();
+    bubbles.forEach(b => {
+      if (!calm) b.y = (b.y + .002 + b.r / 2500) % 1;
+      g.beginPath();
+      g.arc(260 + b.x * w * .75 + Math.sin(t + b.r) * 5, 600 - b.y * (600 - top), b.r, 0, 7);
+      g.strokeStyle = '#ffffffaa'; g.lineWidth = 2; g.stroke();
+    });
+    g.restore();
+    g.beginPath(); g.ellipse(260, top, w, 18, 0, 0, 7);
+    g.fillStyle = '#bfe8ff77'; g.fill();
+  }
+  g.lineWidth = 5; g.strokeStyle = '#7fa8c8';
+  shape(); g.stroke();
+  g.beginPath(); g.ellipse(260, 90, 200, 30, 0, 0, 7); g.stroke();
+  g.lineCap = 'round'; g.strokeStyle = '#ffffffaa';
+  [[95, 150, 140, 540, 22], [130, 170, 155, 360, 7], [425, 200, 385, 560, 8]].forEach(([a, b, c, d, lw]) => {
+    g.lineWidth = lw; g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke();
+  });
+}
+
+// Floating particles that move away from the pointer
+const sky = $('sky'), k = sky.getContext('2d');
+let mx = -999, my = -999;
+const dots = Array.from({length: 55}, () => ({x: Math.random(), y: Math.random(), r: 2 + Math.random() * 6, v: .0004 + Math.random() * .001}));
+const size = () => { sky.width = innerWidth; sky.height = innerHeight; };
+addEventListener('resize', size);
+addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
+size();
+function drift() {
+  k.clearRect(0, 0, sky.width, sky.height);
+  k.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--s');
+  k.globalAlpha = .28;
+  dots.forEach(d => {
+    if (!calm) d.y = (d.y - d.v + 1) % 1;
+    let x = d.x * sky.width, y = d.y * sky.height;
+    const dx = x - mx, dy = y - my, far = Math.hypot(dx, dy);
+    if (far < 120) { x += dx / far * (120 - far) * .6; y += dy / far * (120 - far) * .6; }
+    k.beginPath(); k.arc(x, y, d.r, 0, 7); k.fill();
+  });
+}
+(function frame() { glass(); drift(); requestAnimationFrame(frame); })();
+
+addEventListener('scroll', () => $('bar').style.width = scrollY / (document.body.scrollHeight - innerHeight) * 100 + '%');
+addEventListener('pointerdown', e => {
+  const b = e.target.closest('.btn,.water,.tabs button,.habit');
+  if (!b) return;
+  const r = b.getBoundingClientRect(), dot = document.createElement('span');
+  dot.className = 'ripple';
+  dot.style.left = e.clientX - r.left + 'px';
+  dot.style.top = e.clientY - r.top + 'px';
+  b.append(dot);
+  setTimeout(() => dot.remove(), 700);
+});
+document.querySelectorAll('.card').forEach(c => c.onclick = () => burst(12, [c.firstChild.textContent.trim()]));
+const logo = document.querySelector('.logo');
+logo.onclick = () => { logo.classList.add('spin'); burst(20, ['✨','⭐']); };
+logo.onanimationend = () => logo.classList.remove('spin');
+
+$('days').oninput = e => {
+  const d = +e.target.value;
+  const [icon, text] = d < 30 ? ['🌱','every start counts'] : d < 90 ? ['🌿','roots are forming'] : d < 180 ? ['🪴','it is becoming a habit'] : d < 365 ? ['🌳','look how far you have come'] : ['🏆','one whole year'];
+  $('plant').textContent = icon;
+  $('plant').style.transform = `scale(${1 + d / 600})`;
+  $('stage').textContent = `Day ${d}: ${text}`;
+  if (d === 365) burst(40, ['🏆','✨']);
+};
 </script>
 </body>
 </html>
